@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1b1f2a;--muted:#5d6475;--line:#e3e6ee;--brand:#0f6e56;--brand-ink:#fff;--warn:#b5470b;--ok:#0f6e56;--closed:#8a8f9c;--uk:#7a3db8}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans","Noto Sans Devanagari",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--brand);color:var(--brand-ink);padding:18px 16px}
+  header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  h1{margin:0;font-size:1.3rem}
+  header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+  .wrap{max-width:960px;margin:0 auto}
+  main{padding:16px}
+  .lang button{background:transparent;border:1px solid #ffffff88;color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font:inherit}
+  .lang button.on{background:#fff;color:var(--brand)}
+  .lang{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .lang button.soon{opacity:.6;border-style:dashed}
+  .lang button.soon::after{content:" · soon";font-size:.7rem}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+  .checks{display:flex;flex-wrap:wrap;gap:8px}
+  .checks label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;border-radius:20px;color:var(--ink);margin:0;cursor:pointer}
+  .checks input{width:auto}
+  .btn{background:var(--brand);color:#fff;border:0;padding:12px 18px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+  .btn.secondary{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters button{border:1px solid var(--line);background:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font:inherit}
+  .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .cards{display:grid;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h3{margin:6px 0;font-size:1.05rem}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:.75rem;padding:3px 8px;border-radius:20px;background:#eef0f5;color:var(--muted)}
+  .chip.uk{background:#f1e8fb;color:var(--uk)}
+  .chip.open{background:#e3f4ee;color:var(--ok)}
+  .chip.upcoming{background:#fff1e6;color:var(--warn)}
+  .chip.closed{background:#eef0f5;color:var(--closed)}
+  .next{margin:8px 0;font-weight:600}
+  .next.urgent{color:var(--warn)}
+  .card p{margin:6px 0;color:var(--muted);font-size:.92rem}
+  details{margin-top:6px}
+  summary{cursor:pointer;color:var(--brand);font-weight:600}
+  a{color:var(--brand)}
+  .note{font-size:.8rem;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="tagline"></p>
+    </div>
+    <div class="lang">
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+      <button id="btn-hi" onclick="setLang('hi')">हिं</button>
+      <button class="soon" onclick="toast(t('soonLang'))" title="Coming soon">गढ़वाली</button>
+      <button class="soon" onclick="toast(t('soonLang'))" title="Coming soon">कुमाऊँनी</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <div class="grid">
+      <div><label data-i18n="name"></label><input id="name"></div>
+      <div><label data-i18n="email"></label><input id="email" type="email"></div>
+      <div><label data-i18n="level"></label>
+        <select id="level">
+          <option value="9-10" data-i18n="lvl910"></option>
+          <option value="11-12" data-i18n="lvl1112"></option>
+          <option value="UG" data-i18n="lvlUG" selected></option>
+          <option value="PG" data-i18n="lvlPG"></option>
+          <option value="GRAD" data-i18n="lvlGRAD"></option>
+        </select></div>
+      <div><label data-i18n="degree"></label>
+        <select id="degree">
+          <option value="" data-i18n="na"></option>
+          <option>BA</option><option>BSc</option><option>BCom</option><option>BCA</option>
+          <option>BTech</option><option>BBA</option><option>Diploma</option><option>MSc</option><option>MA</option><option>MCA</option>
+        </select></div>
+      <div><label data-i18n="category"></label>
+        <select id="category"><option>GEN</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option></select></div>
+      <div><label data-i18n="state"></label>
+        <select id="state"><option value="UK" data-i18n="uk"></option><option value="OTHER" data-i18n="otherState"></option></select></div>
+      <div><label data-i18n="gender"></label>
+        <select id="gender"><option value="M" data-i18n="male"></option><option value="F" data-i18n="female"></option><option value="O" data-i18n="other"></option></select></div>
+      <div><label data-i18n="income"></label><input id="income" type="number" min="0" placeholder="250000"></div>
+      <div><label data-i18n="percentage"></label><input id="percentage" type="number" min="0" max="100" placeholder="65"></div>
+    </div>
+    <div style="margin-top:12px">
+      <label data-i18n="subjects"></label>
+      <div class="checks"><label><input type="checkbox" name="subjects" value="Mathematics"><span data-i18n="maths"></span></label></div>
+    </div>
+    <div style="margin-top:12px">
+      <label data-i18n="goals"></label>
+      <div class="checks" id="goals"></div>
+    </div>
+    <div class="row">
+      <button class="btn" onclick="findMatches()" data-i18n="find"></button>
+      <button class="btn secondary" id="btn-remind" onclick="subscribe()" data-i18n="remind"></button>
+    </div>
+    <p class="note" data-i18n="privacy"></p>
+  </section>
+
+  <section id="results" style="display:none">
+    <div class="filters" id="filters"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// Backend: AWS Lambda Function URL
+const API_URL = "https://ep3uiyisquz3efhwf54sfu4nky0cpgrx.lambda-url.ap-southeast-2.on.aws";
+// Set to true once Amazon SES email reminders are switched on
+const REMINDERS_LIVE = false;
+document.getElementById("btn-remind").dataset.i18n = REMINDERS_LIVE ? "remind" : "remindSoon";
+
+const T = {
+  en:{title:"Opportunity Radar",tagline:"Every exam, scholarship & deadline you're eligible for — Uttarakhand + All India",
+      name:"Your name",email:"Email (for reminders)",level:"Currently studying",lvl910:"Class 9–10",lvl1112:"Class 11–12",lvlUG:"Undergraduate",lvlPG:"Postgraduate",lvlGRAD:"Graduate / job seeker",
+      degree:"Degree / course",na:"Not applicable",category:"Category",state:"Domicile state",uk:"Uttarakhand",otherState:"Other state",
+      gender:"Gender",male:"Male",female:"Female",other:"Other",income:"Annual family income (₹)",percentage:"Last exam percentage",
+      subjects:"Subjects studied",maths:"Mathematics",goals:"What are you aiming for?",find:"Find my opportunities",remind:"Send me reminders",
+      remindSoon:"Email reminders · coming soon",remindSoonMsg:"Email reminders are coming soon. Check back here for now!",
+      soonLang:"Garhwali and Kumaoni are coming soon!",nextCycle:"Next cycle dates not announced yet — check back soon",
+      privacy:"We only use your details to match opportunities and send reminders.",
+      all:"All",exam:"Exams",scholarship:"Scholarships",job:"Govt jobs",ukOnly:"Uttarakhand",
+      open:"Open",upcoming:"Upcoming",closed:"Closed – next cycle expected",daysLeft:d=>d===0?"Today!":`${d} day(s) left`,
+      noDate:"Dates not announced yet — we'll alert you",official:"Official website",roadmap:"How to prepare",
+      empty:"No matches yet. Try changing your details.",saved:"Reminders on! Check your email.",needEmail:"Please enter a valid email",
+      err:"Something went wrong. Try again.",allIndia:"All India",verified:"Last verified",
+      stages:{form_open:"Applications open",last_date:"Last date",admit_card:"Admit card",exam:"Exam",result:"Result",counselling:"Counselling"},
+      goalList:{"Scholarship":"Scholarship","Govt Job":"Govt job","Engineering":"Engineering","Medical":"Medical","MCA":"MCA","MTech":"MTech / PSU","Masters":"Master's degree","Undergraduate":"UG admission"}},
+  hi:{title:"अवसर रडार",tagline:"हर परीक्षा, छात्रवृत्ति और अंतिम तिथि जिसके लिए आप पात्र हैं — उत्तराखंड + पूरे भारत की",
+      name:"आपका नाम",email:"ईमेल (रिमाइंडर के लिए)",level:"अभी किस कक्षा/कोर्स में हैं",lvl910:"कक्षा 9–10",lvl1112:"कक्षा 11–12",lvlUG:"स्नातक (UG)",lvlPG:"परास्नातक (PG)",lvlGRAD:"स्नातक पास / नौकरी की तलाश",
+      degree:"डिग्री / कोर्स",na:"लागू नहीं",category:"श्रेणी",state:"मूल निवास राज्य",uk:"उत्तराखंड",otherState:"अन्य राज्य",
+      gender:"लिंग",male:"पुरुष",female:"महिला",other:"अन्य",income:"वार्षिक पारिवारिक आय (₹)",percentage:"पिछली परीक्षा के प्रतिशत",
+      subjects:"पढ़े गए विषय",maths:"गणित",goals:"आपका लक्ष्य क्या है?",find:"मेरे अवसर खोजें",remind:"मुझे रिमाइंडर भेजें",
+      remindSoon:"ईमेल रिमाइंडर · जल्द आ रहा है",remindSoonMsg:"ईमेल रिमाइंडर जल्द आ रहे हैं। अभी के लिए यहीं देखते रहें!",
+      soonLang:"गढ़वाली और कुमाऊँनी जल्द आ रही हैं!",nextCycle:"अगले चक्र की तिथियाँ अभी घोषित नहीं — जल्द देखें",
+      privacy:"आपकी जानकारी केवल अवसर मिलाने और रिमाइंडर भेजने के लिए उपयोग होती है।",
+      all:"सभी",exam:"परीक्षाएँ",scholarship:"छात्रवृत्तियाँ",job:"सरकारी नौकरी",ukOnly:"उत्तराखंड",
+      open:"आवेदन जारी",upcoming:"जल्द आने वाला",closed:"बंद – अगला चक्र अपेक्षित",daysLeft:d=>d===0?"आज!":`${d} दिन बाकी`,
+      noDate:"तिथियाँ अभी घोषित नहीं — हम आपको सूचित करेंगे",official:"आधिकारिक वेबसाइट",roadmap:"तैयारी कैसे करें",
+      empty:"अभी कोई मिलान नहीं। अपनी जानकारी बदलकर देखें।",saved:"रिमाइंडर चालू! अपना ईमेल देखें।",needEmail:"कृपया सही ईमेल डालें",
+      err:"कुछ गड़बड़ हुई। फिर से कोशिश करें।",allIndia:"पूरा भारत",verified:"अंतिम जाँच",
+      stages:{form_open:"आवेदन शुरू",last_date:"अंतिम तिथि",admit_card:"एडमिट कार्ड",exam:"परीक्षा",result:"परिणाम",counselling:"काउंसलिंग"},
+      goalList:{"Scholarship":"छात्रवृत्ति","Govt Job":"सरकारी नौकरी","Engineering":"इंजीनियरिंग","Medical":"मेडिकल","MCA":"MCA","MTech":"MTech / PSU","Masters":"परास्नातक","Undergraduate":"UG प्रवेश"}}
+};
+
+let lang = "en", results = [], filter = "all";
+try { lang = localStorage.getItem("lang") || "en"; } catch(e) {}
+
+function t(k){ return T[lang][k]; }
+function pick(o){ return o ? (o[lang] || o.en || "") : ""; }
+
+function setLang(l){
+  lang = l;
+  try { localStorage.setItem("lang", l); } catch(e) {}
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.getElementById("btn-en").classList.toggle("on", l==="en");
+  document.getElementById("btn-hi").classList.toggle("on", l==="hi");
+  renderGoals(); renderResults();
+}
+
+function renderGoals(){
+  const box = document.getElementById("goals");
+  const checked = new Set([...box.querySelectorAll("input:checked")].map(i=>i.value));
+  box.innerHTML = Object.entries(t("goalList")).map(([v,l]) =>
+    `<label><input type="checkbox" name="goals" value="${v}" ${checked.has(v)?"checked":""}>${l}</label>`).join("");
+}
+
+function profile(){
+  const v = id => document.getElementById(id).value;
+  return {
+    level:v("level"), degree:v("degree"), category:v("category"), state:v("state"), gender:v("gender"),
+    income:v("income")||null, percentage:v("percentage")||null,
+    subjects:[...document.querySelectorAll("input[name=subjects]:checked")].map(i=>i.value),
+    goals:[...document.querySelectorAll("input[name=goals]:checked")].map(i=>i.value)
+  };
+}
+
+async function findMatches(){
+  try{
+    const r = await fetch(API_URL + "/match", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(profile())});
+    results = await r.json();
+    document.getElementById("results").style.display = "block";
+    renderResults();
+    document.getElementById("results").scrollIntoView({behavior:"smooth"});
+  }catch(e){ toast(t("err")); }
+}
+
+async function subscribe(){
+  if(!REMINDERS_LIVE) return toast(t("remindSoonMsg"));
+  const email = document.getElementById("email").value.trim();
+  if(!email.includes("@")) return toast(t("needEmail"));
+  try{
+    const r = await fetch(API_URL + "/subscribe", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email, name:document.getElementById("name").value, language:lang, profile:profile()})});
+    toast(r.ok ? t("saved") : t("err"));
+  }catch(e){ toast(t("err")); }
+}
+
+function renderResults(){
+  if(!document.getElementById("results").style.display) return;
+  const fs = ["all","exam","scholarship","job","ukOnly"];
+  document.getElementById("filters").innerHTML = fs.map(f =>
+    `<button class="${f===filter?"on":""}" onclick="filter='${f}';renderResults()">${t(f)}</button>`).join("");
+  const list = results.filter(o => filter==="all" || (filter==="ukOnly" ? o.region==="UK" : o.type===filter));
+  const box = document.getElementById("cards");
+  if(!list.length){ box.innerHTML = `<div class="empty">${t("empty")}</div>`; return; }
+  box.innerHTML = list.map(o => {
+    const st = statusOf(o);
+    const n = o.next;
+    const nextTxt = n ? `${T[lang].stages[n.stage]||n.stage}: ${n.date} · ${t("daysLeft")(n.daysLeft)}` : (st === "closed" ? t("nextCycle") : t("noDate"));
+    return `<article class="card">
+      <div class="chips">
+        <span class="chip ${o.region==="UK"?"uk":""}">${o.region==="UK"?t("uk"):t("allIndia")}</span>
+        <span class="chip">${t(o.type)||o.type}</span>
+        <span class="chip ${st}">${t(st)}</span>
+      </div>
+      <h3>${pick(o.name)}</h3>
+      <div class="next ${n && n.daysLeft<=7 ? "urgent":""}">${nextTxt}</div>
+      <p>${pick(o.summary)}</p>
+      ${pick(o.roadmap) ? `<details><summary>${t("roadmap")}</summary><p>${pick(o.roadmap)}</p></details>` : ""}
+      <p class="note"><a href="${o.officialUrl}" target="_blank" rel="noopener">${t("official")} ↗</a> · ${t("verified")}: ${o.lastVerified||"-"}</p>
+    </article>`;
+  }).join("");
+}
+
+// Work out Open / Upcoming / Closed from today's date, so status never goes stale
+function statusOf(o){
+  const d = new Date(), today = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const stages = (o.stages || []).filter(s => s.date);
+  if(!stages.length) return o.status || "upcoming";
+  const last = stages.find(s => s.stage === "last_date"), open = stages.find(s => s.stage === "form_open");
+  if(last){
+    if(last.date < today) return "closed";
+    return (!open || open.date <= today) ? "open" : "upcoming";
+  }
+  return stages.every(s => s.date < today) ? "closed" : "upcoming";
+}
+
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.style.display = "block";
+  setTimeout(()=> el.style.display = "none", 3000);
+}
+
+setLang(lang);
+</script>
+</body>
+</html>
